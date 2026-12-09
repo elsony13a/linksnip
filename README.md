@@ -3,8 +3,9 @@
 Week 1 milestone of the SkillMe Cloud / AWS internship:
 **Safe AWS Setup & Landing Page on S3.**
 
-> Live link: _(paste your S3 website URL here after uploading, e.g.
-> `http://linksnip-week1.s3-website-ap-south-1.amazonaws.com`)_
+> Live link: http://shortherlink-elsony.s3-website.eu-north-1.amazonaws.com
+>
+> GitHub: https://github.com/elsony13a/linksnip
 
 ![LinkSnip landing page](screenshot.png)
 _(Add a screenshot of the live page here before posting on LinkedIn.)_
@@ -14,7 +15,7 @@ _(Add a screenshot of the live page here before posting on LinkedIn.)_
 - Set up a secure AWS account: MFA on the root user, stopped using root,
   created an MFA-protected IAM admin user, and set a $1/month budget alert
   in AWS Budgets with email alerts.
-- Picked one region for all resources: **ap-south-1**.
+- Picked one region for all resources: **eu-north-1**.
 - Built this landing page (HTML + CSS + JavaScript, single `index.html`):
   an input for a long URL, a Shorten button, and a result area.
 - Hosted it as a static website on Amazon S3 with public read access.
