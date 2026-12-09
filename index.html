@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkSnip — Shorten links, fast</title>
+<meta name="description" content="LinkSnip — a serverless URL shortener. Week 1 landing page hosted on Amazon S3.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0b1020; --card: #141b33; --text: #f2f4fa; --muted: #9aa3bd;
+    --accent: #6c8cff; --accent2: #22d3ee; --green: #34d399; --border: rgba(255,255,255,.09);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(900px 500px at 80% -10%, rgba(108,140,255,.35), transparent 60%),
+                radial-gradient(700px 400px at 0% 20%, rgba(34,211,238,.18), transparent 60%), var(--bg);
+    color: var(--text); min-height: 100vh; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 56px; }
+  .logo { font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
+  .logo span { color: var(--accent2); }
+  .badge { font-size: 13px; color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.04); }
+  h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.08; letter-spacing: -1.5px; text-align: center; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { text-align: center; color: var(--muted); font-size: 18px; margin: 16px auto 36px; max-width: 560px; line-height: 1.6; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  form { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="url"] { flex: 1; min-width: 220px; padding: 15px 16px; font-size: 16px; border-radius: 12px;
+    border: 1px solid var(--border); background: #0d1328; color: var(--text); outline: none; }
+  input[type="url"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,140,255,.25); }
+  button { padding: 15px 26px; font-size: 16px; font-weight: 700; border: none; border-radius: 12px;
+    cursor: pointer; background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #06101f; }
+  button:hover { filter: brightness(1.08); }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 12px 18px; font-size: 15px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  #result { display: none; margin-top: 20px; padding: 18px; border-radius: 14px;
+    background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.35); }
+  #result.show { display: block; }
+  #result .label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  #result .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #shortUrl { font-size: 20px; font-weight: 700; color: var(--green); word-break: break-all; }
+  #error { display: none; margin-top: 14px; color: #fda4af; font-size: 14px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; }
+  .feat { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .feat h3 { font-size: 16px; margin-bottom: 6px; }
+  .feat p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .how { margin-top: 44px; }
+  .how h2 { font-size: 22px; margin-bottom: 14px; }
+  .how ol { color: var(--muted); line-height: 2; padding-left: 22px; font-size: 15px; }
+  .how ol b { color: var(--text); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 48px; line-height: 1.7; }
+  footer a { color: var(--accent2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔗 Link<span>Snip</span></div>
+    <div class="badge">Week 1 · SkillMe AWS Internship</div>
+  </header>
+
+  <h1>Shorten links, <em>fast.</em></h1>
+  <p class="sub">Paste a long URL, get a short link you can share anywhere.
+    Built serverless on AWS — this landing page is hosted on Amazon S3.</p>
+
+  <div class="card">
+    <form id="shortenForm">
+      <input type="url" id="longUrl" placeholder="https://example.com/a/very/long/link" required>
+      <button type="submit">Shorten ✂️</button>
+    </form>
+    <p class="hint">Demo only for Week 1 — the result below is a placeholder. The real shortening backend (API Gateway + Lambda + DynamoDB) arrives in Week 2.</p>
+    <p id="error"></p>
+    <div id="result">
+      <div class="label">Your short link</div>
+      <div class="row">
+        <span id="shortUrl"></span>
+        <button type="button" class="secondary" id="copyBtn">📋 Copy</button>
+      </div>
+      <p class="hint" id="copyMsg"></p>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feat"><h3>⚡ Serverless</h3><p>No servers to manage. S3 hosts the page, Lambda runs the shortening logic, DynamoDB stores the links.</p></div>
+    <div class="feat"><h3>🔒 Safe by design</h3><p>Built on a secure AWS setup: MFA-protected IAM user, no root usage, and a budget alert watching every cent.</p></div>
+    <div class="feat"><h3>🌍 Fast everywhere</h3><p>Static hosting on S3, with CloudFront (HTTPS + global CDN) coming in Week 4.</p></div>
+  </div>
+
+  <div class="how">
+    <h2>How it will work</h2>
+    <ol>
+      <li><b>You paste a long URL</b> in the form above.</li>
+      <li><b>The page calls an API</b> (API Gateway) with your URL.</li>
+      <li><b>A Lambda function creates a short code</b> and saves it.</li>
+      <li><b>DynamoDB stores the mapping</b> — short code → long URL.</li>
+      <li><b>Anyone opening the short link</b> is redirected to the original URL.</li>
+    </ol>
+  </div>
+
+  <footer>
+    LinkSnip — Week 1 milestone: Safe AWS Setup &amp; Landing Page on S3 · SkillMe Cloud / AWS Internship<br>
+    Built by Ibrahim · <a href="https://github.com/elsony13a/linksnip">GitHub</a> (add your repo link here)
+  </footer>
+</div>
+
+<script>
+  const form = document.getElementById('shortenForm');
+  const input = document.getElementById('longUrl');
+  const result = document.getElementById('result');
+  const shortUrlEl = document.getElementById('shortUrl');
+  const errorEl = document.getElementById('error');
+  const copyBtn = document.getElementById('copyBtn');
+  const copyMsg = document.getElementById('copyMsg');
+
+  // Fake short code for the Week 1 demo — real code comes from Lambda in Week 2.
+  function fakeCode() {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault(); // no page reload
+    const url = input.value.trim();
+    errorEl.style.display = 'none';
+    try { new URL(url); } catch (e) {
+      errorEl.textContent = 'Please enter a valid URL, starting with https://';
+      errorEl.style.display = 'block';
+      result.classList.remove('show');
+      return;
+    }
+    shortUrlEl.textContent = 'https://linksnip.app/' + fakeCode();
+    copyMsg.textContent = '';
+    result.classList.add('show');
+  });
+
+  copyBtn.addEventListener('click', function () {
+    navigator.clipboard.writeText(shortUrlEl.textContent).then(function () {
+      copyMsg.textContent = 'Copied! ✅';
+    }).catch(function () {
+      copyMsg.textContent = 'Copy failed — please copy it manually.';
+    });
+  });
+</script>
+</body>
+</html>
