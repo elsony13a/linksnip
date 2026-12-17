@@ -1,73 +1,43 @@
 # LinkSnip — Serverless URL Shortener
 
-Week 1 milestone of the SkillMe Cloud / AWS internship:
-**Safe AWS Setup & Landing Page on S3.**
+A serverless URL shortener built on AWS as part of the SkillMe Cloud / AWS Internship.
 
-> Live link: http://shortherlink-elsony.s3-website.eu-north-1.amazonaws.com
->
-> GitHub: https://github.com/elsony13a/linksnip
+**Live demo:** http://shortherlink-elsony.s3-website.eu-north-1.amazonaws.com/
 
-![LinkSnip landing page](screenshot.png)
-_(Add a screenshot of the live page here before posting on LinkedIn.)_
+## Architecture
 
-## What I did in Week 1
+- **Amazon S3** — hosts the static landing page (`index.html`)
+- **Amazon API Gateway (HTTP API)** — two routes:
+  - `POST /shorten` → creates a short code
+  - `GET /{code}` → redirects to the long URL
+- **AWS Lambda (Python)** — two functions:
+  - `shorten` reads a `url` from the request body and returns a random 6-character code
+  - `redirect` reads `code` from `event['pathParameters']` and returns a `302` response with a `Location` header, or `404` for unknown codes
+- **Amazon CloudWatch Logs** — requests and errors from both functions
 
-- Set up a secure AWS account: MFA on the root user, stopped using root,
-  created an MFA-protected IAM admin user, and set a $1/month budget alert
-  in AWS Budgets with email alerts.
-- Picked one region for all resources: **eu-north-1**.
-- Built this landing page (HTML + CSS + JavaScript, single `index.html`):
-  an input for a long URL, a Shorten button, and a result area.
-- Hosted it as a static website on Amazon S3 with public read access.
-- Clicking **Shorten** shows a placeholder short link **without reloading
-  the page** (`event.preventDefault()`), and the **Copy** button copies it
-  with `navigator.clipboard.writeText`.
+## Week 1 — Safe AWS Setup & Landing Page
 
-## The plan (how LinkSnip will work)
+- Secured the AWS account: MFA on the root user, a separate IAM user for daily work, and a budget alert
+- Built the landing page and hosted it as a static website on S3
 
-1. The user pastes a long URL in this page.
-2. The page calls an **API** (API Gateway) with the URL.
-3. A **Lambda function** creates a short code (e.g. `abc123`).
-4. **DynamoDB** stores the mapping: short code → long URL.
-5. Anyone opening `linksnip.app/abc123` is redirected to the original URL.
+## Week 2 — Shorten & Redirect
 
-Week 2 builds steps 2–5: the shorten API and the redirect.
+- Created the `shorten` and `redirect` Lambda functions in Python
+- Created an HTTP API with `POST /shorten` and `GET /{code}` routes and enabled CORS
+- Connected the landing page to `POST /shorten` with `fetch`, so it now displays a real short link returned by the API
+- Visiting a hardcoded code (for example `/abc123`) redirects to the right website, and unknown codes return `404`
 
-## Architecture (Week 1)
+### Why new codes do not redirect yet
 
-```
-User browser
-    │
-    ▼
-Amazon S3 (static website hosting) ── index.html + error.html
-```
+The two Lambda functions do not share memory. The `shorten` function generates a code but has nowhere to save it, and the `redirect` function only knows a small hardcoded dictionary of codes. Lambda memory is temporary and separate for every function, so it is not a place to store data.
 
-Planned full architecture:
+That is why the next step is a database: in Week 3, codes will be saved in DynamoDB so any code created by `shorten` can be looked up and redirected by `redirect`.
 
-```
-User ──► S3 (landing page) ──► API Gateway ──► Lambda (create short code)
-                                                      │
-                                                      ▼
-                                               DynamoDB (code → URL)
-User ──► short link ──► Lambda (redirect) ──► original URL
-```
+## Roadmap
 
-## How to deploy (S3 static hosting)
+- **Week 3:** Store links in DynamoDB so created codes actually redirect
+- **Week 4:** CloudFront for HTTPS and global delivery
 
-1. Create a bucket (e.g. `linksnip-week1`), same region as everything else.
-2. Turn **off** Block Public Access for this bucket and add a bucket policy
-   allowing `s3:GetObject` for everyone on this bucket.
-   (A 403 Forbidden error means Block Public Access is still on or the
-   bucket policy is missing.)
-3. Enable **Static website hosting**: index document `index.html`,
-   error document `error.html`.
-4. Upload `index.html` and `error.html`, then open the bucket website URL.
+## Built by
 
-## Files
-
-- `index.html` — the landing page (form, fake short-link demo, Copy button)
-- `error.html` — simple 404 page for S3 static hosting
-- `README.md` — this file
-- `screenshot.png` — add a screenshot of the live page here
-
-Built by Ibrahim — second-year CS student, SkillMe AWS Internship, Dec 2026.
+Ibrahim Sayed — SkillMe Cloud / AWS Internship
