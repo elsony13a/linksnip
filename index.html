@@ -59,7 +59,7 @@
 <div class="wrap">
   <header>
     <div class="logo">🔗 Link<span>Snip</span></div>
-    <div class="badge">Week 1 · SkillMe AWS Internship</div>
+    <div class="badge">Week 2 · SkillMe AWS Internship</div>
   </header>
 
   <h1>Shorten links, <em>fast.</em></h1>
@@ -71,7 +71,7 @@
       <input type="url" id="longUrl" placeholder="https://example.com/a/very/long/link" required>
       <button type="submit">Shorten ✂️</button>
     </form>
-    <p class="hint">Demo only for Week 1 — the result below is a placeholder. The real shortening backend (API Gateway + Lambda + DynamoDB) arrives in Week 2.</p>
+    <p class="hint">Live backend: this page calls API Gateway + Lambda to create your short code. Codes are stored in DynamoDB from Week 3, so new codes will not redirect yet.</p>
     <p id="error"></p>
     <div id="result">
       <div class="label">Your short link</div>
@@ -101,12 +101,15 @@
   </div>
 
   <footer>
-    LinkSnip — Week 1 milestone: Safe AWS Setup &amp; Landing Page on S3 · SkillMe Cloud / AWS Internship<br>
+    LinkSnip — Week 2 milestone: Shorten &amp; Redirect (API Gateway + Lambda) · SkillMe Cloud / AWS Internship<br>
     Built by Ibrahim · <a href="https://github.com/elsony13a/linksnip">GitHub</a>
   </footer>
 </div>
 
 <script>
+  // TODO: replace with your real API invoke URL (no trailing slash)
+  const API_URL = "https://qgxkbsxgzi.execute-api.us-east-1.amazonaws.com/test";
+
   const form = document.getElementById('shortenForm');
   const input = document.getElementById('longUrl');
   const result = document.getElementById('result');
@@ -115,16 +118,8 @@
   const copyBtn = document.getElementById('copyBtn');
   const copyMsg = document.getElementById('copyMsg');
 
-  // Fake short code for the Week 1 demo — real code comes from Lambda in Week 2.
-  function fakeCode() {
-    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let code = '';
-    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-    return code;
-  }
-
-  form.addEventListener('submit', function (event) {
-    event.preventDefault(); // no page reload
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
     const url = input.value.trim();
     errorEl.style.display = 'none';
     try { new URL(url); } catch (e) {
@@ -133,9 +128,22 @@
       result.classList.remove('show');
       return;
     }
-    shortUrlEl.textContent = 'https://linksnip.app/' + fakeCode();
-    copyMsg.textContent = '';
-    result.classList.add('show');
+    try {
+      const response = await fetch(API_URL + '/shorten', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Something went wrong');
+      shortUrlEl.textContent = API_URL + '/' + data.code;
+      copyMsg.textContent = '';
+      result.classList.add('show');
+    } catch (err) {
+      errorEl.textContent = 'Error: ' + err.message;
+      errorEl.style.display = 'block';
+      result.classList.remove('show');
+    }
   });
 
   copyBtn.addEventListener('click', function () {
